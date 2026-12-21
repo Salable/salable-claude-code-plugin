@@ -2,7 +2,7 @@
 
 ## Notes
 
-- Adapt these examples to the exact runtime schema exposed by `mcp__salable__plans_save`.
+- Adapt these examples to the exact runtime schema exposed by `plans_save`.
 - Keep line item slugs lowercase with underscores.
 - Use decimal major units for `unitAmount` and tier amounts.
 - For non-null values, `unitAmount` minimum is `0.01`.
@@ -234,9 +234,9 @@ Use for usage-based billing where price changes by consumption tiers.
 
 ## Template 4: Add Entitlement to Existing Plan
 
-1. Read existing plan with `mcp__salable__plans_get`.
-2. Create missing entitlement with `mcp__salable__entitlements_create`.
-3. Re-submit plan through `mcp__salable__plans_save` with existing IDs preserved.
+1. Read existing plan with `plans_get`.
+2. Create missing entitlement with `entitlements_create`.
+3. Re-submit plan through `plans_save` with existing IDs preserved.
 4. Re-read plan and verify the new entitlement is attached.
 
 ## Template 5: Hybrid Plan (Base + Seats + Metered Overage)
@@ -321,8 +321,8 @@ Use when one plan needs a platform fee, seat billing, and usage overage.
 
 ## Safe Update Pattern (ID-Preserving)
 
-1. Fetch existing plan with `mcp__salable__plans_get` and include nested fields you will edit.
+1. Fetch existing plan with `plans_get` and include nested fields you will edit.
 2. Copy existing `id` values into the update payload for plan, line items, prices, currency options, and tiers.
 3. Change only intended fields (amounts, names, intervals, entitlement list).
-4. Submit with `mcp__salable__plans_save`.
+4. Submit with `plans_save`.
 5. Re-fetch and compare counts to ensure no unintended duplicates were created.

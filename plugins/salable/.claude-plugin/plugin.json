@@ -6,15 +6,7 @@
     "name": "Salable"
   },
   "homepage": "https://salable.app",
+  "privacyPolicyUrl": "https://salable.app/privacy",
   "license": "MIT",
-  "keywords": ["monetization", "pricing", "subscriptions", "entitlements", "saas", "billing", "stripe", "salable"],
-  "mcpServers": {
-    "salable": {
-      "type": "http",
-      "url": "https://salable.app/api/mcp",
-      "headers": {
-        "Authorization": "Bearer ${SALABLE_API_KEY}"
-      }
-    }
-  }
+  "keywords": ["monetization", "pricing", "subscriptions", "entitlements", "saas", "billing", "stripe", "salable"]
 }

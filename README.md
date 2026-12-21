@@ -13,40 +13,31 @@ Monetize any app with [Salable](https://salable.app) directly from Claude Code. 
 
 ```bash
 claude plugin marketplace add Salable/salable-claude-code-plugin
-claude plugin install salable
+claude plugin install salable@salable-plugins
 ```
 
-### 2. Set your API key
+### 2. Connect a test workspace
 
-```bash
-export SALABLE_API_KEY="your_api_key_here"
-```
-
-Add it to your shell profile (`~/.zshrc` or `~/.bashrc`) for persistence:
-
-```bash
-echo 'export SALABLE_API_KEY="your_api_key_here"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-### 3. Restart Claude Code
-
-The MCP server connection requires a restart after setting the API key.
+Use a [Test Mode](https://salable.app/docs/testing-and-development) secret. Inject `SALABLE_API_KEY` through your secret manager into the process launching Claude Code. Keep it out of chat, commits, shell history, startup files and browser code. Restart Claude Code from that environment. Check the Salable connection in `/mcp` and verify the target workspace and mode before proceeding.
 
 ## Usage
 
-Run the `/salable-monetize` skill inside Claude Code:
+Run the `/salable:salable-monetize` skill inside Claude Code:
 
 ```
-/salable-monetize
+/salable:salable-monetize
 ```
 
 This launches a guided workflow that:
 
 1. **Discovers your app** — reads your codebase to understand the stack, auth setup, and existing integrations
 2. **Plans your monetization** — walks through features, entitlements, plans, pricing, and billing intervals with you
-3. **Provisions the catalog** — creates products, entitlements, plans, and pricing via Salable MCP tools
+3. **Provisions the catalog** — only after you approve the workspace, currency, amount, cadence and entitlement mapping, creates products, entitlements, plans, and pricing via Salable MCP tools
 4. **Builds app integration** — generates pricing pages, entitlement checks, checkout flows, and subscription management views using the Salable REST API
+
+### Try a single feature
+
+In a disposable app with login, ask for Pro at USD 9 per month with only `premium_content`. Stop at the plan table. Decline once and verify no catalogue changes. On a fresh run, approve only after checking Test Mode and the table. Compare the saved plan with it. Check that a signed-out request fails and a free account cannot access premium data. Complete test checkout, then verify the same account gains access and another stays locked. Enforce access on the server even if the UI hides a feature.
 
 ### What it builds
 
@@ -77,11 +68,11 @@ salable-claude-code-plugin/          # repo root
 ├── plugins/
 │   └── salable/
 │       ├── .claude-plugin/
-│       │   └── plugin.json          # Plugin config and MCP server definition
+│       │   └── plugin.json          # Plugin metadata
 │       ├── .mcp.json                # MCP server config
 │       ├── skills/
 │       │   └── salable-monetize/
-│       │       └── SKILL.md         # /salable-monetize skill definition and workflow
+│       │       └── SKILL.md         # /salable:salable-monetize skill definition and workflow
 │       └── references/
 │           ├── auth-options.md          # Auth recommendations by stack
 │           ├── mcp-tool-playbook.md     # MCP operation guide
@@ -95,10 +86,10 @@ salable-claude-code-plugin/          # repo root
 
 The plugin connects Claude Code to the Salable platform through two channels:
 
-- **MCP tools** (`mcp__salable__*`) for catalog writes — creating products, entitlements, plans, line items, and prices
+- **MCP tools** on the bundled Salable server for catalog writes — creating products, entitlements, plans, line items, and prices
 - **REST API** (`salable.app/api/*`) for app runtime — pricing pages, entitlement checks, checkout, and subscription management
 
-The `/salable-monetize` skill orchestrates both, using MCP for provisioning and REST for the code it generates in your app.
+The `/salable:salable-monetize` skill orchestrates both, using MCP for provisioning and REST for the code it generates in your app.
 
 ## Requirements
 
