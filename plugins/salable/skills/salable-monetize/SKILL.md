@@ -2,7 +2,7 @@
 name: salable-monetize
 description: Monetize apps on salable.app 2.0 using Salable MCP tools and REST API. Use when creating or modifying products, plans, line items, prices, currency options, tiers, and entitlements, including packaging decisions like flat-rate, per-seat, and metered pricing. When asked to monetize or monetise an app, assume scope includes in-app paywall pricing tables, feature gating with entitlements, and subscription management views; determine entitlement mapping with the user before provisioning.
 user-invocable: true
-allowed-tools: Read, Grep, Glob, WebFetch, mcp__salable__*
+allowed-tools: Read, Grep, Glob, WebFetch
 ---
 
 # Salable Pricing Model Builder
@@ -16,14 +16,14 @@ Design and implement Salable 2.0 monetization. Use MCP tools for catalog provisi
 
 ## Salable MCP Prerequisite
 
-Before any provisioning work, check whether Salable MCP tools are available (e.g. `mcp__salable__products_list`).
+Before any provisioning work, check whether Salable MCP tools are available (e.g. `products_list`).
 
 **If available:** You MUST use MCP for all catalog writes. Do not fall back to REST for provisioning.
 
 **If not available:** Stop and instruct the user:
-1. Export API key: `export SALABLE_API_KEY="your_key"` (add to `~/.zshrc` for persistence).
+1. Inject SALABLE_API_KEY from a secret manager into the launching process. Never request or display its value.
 2. The plugin already configures the MCP server. If it's not connecting, check that `SALABLE_API_KEY` is set in your environment.
-3. Restart Claude Code and re-run `/salable:salable`.
+3. Restart Claude Code and re-run `/salable:salable-monetize`.
 
 Do not proceed without a working MCP connection.
 
@@ -81,9 +81,9 @@ Pro     | export, full_api, sso | flat_rate + seat   | $49 + $12/seat | $490 + $
 
 1. **Download OpenAPI spec** — `curl -s https://salable.app/openapi.yaml > /tmp/salable-openapi.yaml`
 2. **Auth preflight** — Confirm auth exists and identify non-email identity source. Exit if missing.
-3. **User discovery** — Walk through checklist. Present summary table for confirmation.
+3. **User discovery** — Walk through checklist. Show the target workspace, mode, prices, currencies, intervals and entitlement matrix. **Stop and wait for explicit approval before any write.** Require verified Test Mode for walkthroughs. If the target is uncertain, stop. Reconfirm any change.
 4. **Build in dependency order** via MCP: entitlements -> product -> `plans_save` per plan -> verify with `plans_get`.
-5. **Verify** — Re-read persisted prices to confirm amounts match intent. Return resource IDs.
+5. **Verify** — Read back prices, currency, cadence and entitlement mappings. Stop on any mismatch. Return resource IDs.
 6. **Verify schemas before app code** — Grep `/tmp/salable-openapi.yaml` for exact request/response schemas of every endpoint you will call.
 7. **Build app integration** — After catalog provisioning, immediately build the app-side surfaces. Do NOT stop after provisioning and wait for the user to ask. See the App Integration section below.
 
@@ -128,7 +128,7 @@ After building, run `next build` to verify compilation. Fix any errors (Suspense
 | Inspect line items/prices | `line_items_list`, `prices_list`, `currency_options_list` |
 | Archive resources | `products_archive`, `plans_archive`, `line_items_archive`, `prices_archive` |
 
-All prefixed with `mcp__salable__`. Use `plans_save` as the default write path.
+Resolve tool names by operation on the bundled Salable MCP server. Never assume a fixed client prefix. Use `plans_save` as the default write path.
 
 ## REST Runtime Endpoints
 
@@ -304,8 +304,8 @@ Without both, entitlement checks cached before a subscription keep returning emp
 
 ## Known API/MCP Quirks (Observed)
 
-- `GET /api/plans` and `mcp__salable__plans_list` treat `includeArchived=false` as invalid in some environments. Omit the parameter for active-plan reads; use `includeArchived=true` only when archived plans are explicitly requested.
-- `mcp__salable__plans_save` can fail with `Expected object, received string` when `lineItems` are serialized as strings; send object arrays.
+- `GET /api/plans` and `plans_list` treat `includeArchived=false` as invalid in some environments. Omit the parameter for active-plan reads; use `includeArchived=true` only when archived plans are explicitly requested.
+- `plans_save` can fail with `Expected object, received string` when `lineItems` are serialized as strings; send object arrays.
 - `POST /api/carts/{id}/checkout` can return `400` if `cancelUrl` is not provided; send both `cancelUrl` and `successUrl` by default.
 - `POST /api/carts`, `POST /api/cart-items`, and related identity fields can fail validation when `owner`/`grantee` values are email-formatted strings.
 - If application login works but runtime billing endpoints return `Unauthenticated`, suspect Salable API credential/config issues first (`SALABLE_API_KEY` placeholder/invalid, wrong `SALABLE_API_BASE_URL`) before debugging session auth.

@@ -2,7 +2,6 @@
 
 ## Contract Sources
 
-- Primary local spec (preferred): `references/openapi.yaml`
 - Primary hosted spec: `https://salable.app/openapi.yaml`
 - Primary docs: `https://salable.app/docs`
 - If the local spec is missing or stale, refresh from hosted OpenAPI.
@@ -14,7 +13,6 @@
 ## Version Boundary
 
 - Use only `salable.app` contracts for Salable 2.0 work.
-- Do not use `docs.salable.app` or non-beta `salable.app` in this map.
 
 ## Core Pricing Endpoints
 
@@ -43,13 +41,13 @@
 
 ## Endpoint to MCP Mapping
 
-- `/api/products` -> `mcp__salable__products_create`, `mcp__salable__products_list`, `mcp__salable__products_update`
-- `/api/plans` -> `mcp__salable__plans_create`, `mcp__salable__plans_list`, `mcp__salable__plans_update`
-- `/api/plans/save` -> `mcp__salable__plans_save`
-- `/api/entitlements` -> `mcp__salable__entitlements_create`, `mcp__salable__entitlements_list`
-- `/api/line-items` -> `mcp__salable__line_items_list`, `mcp__salable__line_items_get`
-- `/api/prices` -> `mcp__salable__prices_list`, `mcp__salable__prices_get`
-- `/api/currency-options` -> `mcp__salable__currency_options_list`, `mcp__salable__currency_options_get`
+- `/api/products` -> `products_create`, `products_list`, `products_update`
+- `/api/plans` -> `plans_create`, `plans_list`, `plans_update`
+- `/api/plans/save` -> `plans_save`
+- `/api/entitlements` -> `entitlements_create`, `entitlements_list`
+- `/api/line-items` -> `line_items_list`, `line_items_get`
+- `/api/prices` -> `prices_list`, `prices_get`
+- `/api/currency-options` -> `currency_options_list`, `currency_options_get`
 
 ## REST Runtime Focus
 

@@ -3,53 +3,50 @@
 ## Primary References
 
 - Docs: `https://salable.app/docs`
-- Local OpenAPI (preferred): `references/openapi.yaml`
 - OpenAPI: `https://salable.app/openapi.yaml`
 
 ## Version Boundary
 
 - Use only `salable.app` references for Salable 2.0 work.
-- Do not use `docs.salable.app` or non-beta `salable.app` references in this workflow.
 
 ## Default Build Sequence
 
 1. Create or find product.
-- Create: `mcp__salable__products_create`
-- Reuse: `mcp__salable__products_list`
+- Create: `products_create`
+- Reuse: `products_list`
 - Establish product-level default currency convention for plans on that product.
 
 2. Create or find entitlements.
-- Create: `mcp__salable__entitlements_create`
-- Reuse: `mcp__salable__entitlements_list`
+- Create: `entitlements_create`
+- Reuse: `entitlements_list`
 - Determine entitlement names and plan-to-feature mapping with the user before creating/updating entitlements.
 
 3. Create or update the plan and pricing model.
-- Preferred: `mcp__salable__plans_save`
+- Preferred: `plans_save`
 - Use `entitlements` to attach entitlement IDs to the plan.
 - For updates, load current plan data first and carry forward nested IDs for objects being modified.
 - Add multiple price entries per line item when the plan supports multiple interval/intervalCount cadences.
 
 4. Inspect generated resources.
-- Plan detail: `mcp__salable__plans_get` with `expand`
-- Line items: `mcp__salable__line_items_list`
-- Prices: `mcp__salable__prices_list`
-- Currency options: `mcp__salable__currency_options_list`
+- Plan detail: `plans_get` with `expand`
+- Line items: `line_items_list`
+- Prices: `prices_list`
+- Currency options: `currency_options_list`
 
 5. Adjust plan metadata when needed.
-- Update plan identity or status: `mcp__salable__plans_update`
+- Update plan identity or status: `plans_update`
 
 6. Archive or retire old resources deliberately.
-- Archive product: `mcp__salable__products_archive`
-- Archive plan: `mcp__salable__plans_archive`
-- Archive line item: `mcp__salable__line_items_archive`
-- Archive price: `mcp__salable__prices_archive`
+- Archive product: `products_archive`
+- Archive plan: `plans_archive`
+- Archive line item: `line_items_archive`
+- Archive price: `prices_archive`
 
 ## MCP vs REST Decision
 
 - Use MCP for pricing catalog provisioning and configuration writes.
 - Use REST for runtime app views and user-facing flows; app runtime integration should not fallback to MCP calls.
-- Validate REST payload constraints against `references/openapi.yaml` first.
-- If the local file is missing or stale, validate against `https://salable.app/openapi.yaml` and refresh the local copy.
+- Validate REST payload constraints against `https://salable.app/openapi.yaml` first.
 - If hosted OpenAPI fetch is blocked by sandbox/network policy, request user permission before fetching.
 - If permission is denied, continue with the documented REST endpoint set and explicitly note that hosted OpenAPI refresh was denied.
 - If OpenAPI is unavailable, continue with the documented REST endpoint set in this skill and note the assumption explicitly.
@@ -88,8 +85,8 @@
 
 ## Observed Quirks and Workarounds
 
-- `mcp__salable__plans_list` and `GET /api/plans` should omit `includeArchived` for normal active-plan reads. Never send `includeArchived=false`; use `includeArchived=true` only when archived plans are explicitly required.
-- `mcp__salable__plans_save` expects `lineItems` as objects; do not serialize line items as JSON strings.
+- `plans_list` and `GET /api/plans` should omit `includeArchived` for normal active-plan reads. Never send `includeArchived=false`; use `includeArchived=true` only when archived plans are explicitly required.
+- `plans_save` expects `lineItems` as objects; do not serialize line items as JSON strings.
 - A `pending` payment integration can allow catalog writes but checkout/billing actions may still fail until onboarding completes.
 - Email-formatted values in `owner`/`grantee` identity fields can fail validation; use stable non-email ids.
 
